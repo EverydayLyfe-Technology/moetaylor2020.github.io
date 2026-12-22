@@ -525,6 +525,36 @@
       }
       footer p { margin: 0.3rem 0; }
       footer .foot-title { font-family: var(--serif); font-style: italic; color: var(--ink-soft); }
+      .visitor-tracker {
+        max-width: 26rem;
+        margin: 1.75rem auto 0;
+        padding: 1.25rem 1.25rem 1.1rem;
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 1rem;
+        background: var(--bg-card);
+      }
+      .visitor-tracker .vt-label {
+        font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--gold);
+        margin: 0 0 0.35rem;
+      }
+      .visitor-tracker .vt-count {
+        font-family: var(--serif);
+        font-size: 2.1rem; font-weight: 800; line-height: 1;
+        color: var(--ink);
+        margin: 0;
+      }
+      .visitor-tracker .vt-count span { color: var(--gold-bright); }
+      .visitor-tracker .vt-sub { color: var(--ink-faint); font-size: 0.88rem; margin: 0.5rem 0 0; line-height: 1.5; }
+      .visitor-tracker .vt-link {
+        display: inline-block; margin-top: 0.75rem;
+        font-size: 0.92rem; font-weight: 700;
+        color: var(--gold-bright); text-decoration: none;
+        border-bottom: 1px solid var(--gold-deep);
+        padding-bottom: 0.1rem;
+      }
+      .visitor-tracker .vt-link:hover { color: var(--gold); border-color: var(--gold); }
     </style>
   </head>
   <body>
@@ -833,6 +863,12 @@
       <p class="foot-title">It&rsquo;s the Simple Things in Life: 13 Stories Everyone Can Learn From</p>
       <p>&copy; Monzarllo Taylor / EverydayLyfe Publishing.</p>
       <p>#ItsTheSimpleThingsInLife</p>
+      <div class="visitor-tracker" aria-label="Visitor tracker">
+        <p class="vt-label">Visitor Tracker</p>
+        <p class="vt-count"><span id="visitorCount">&hellip;</span> <span style="font-size:1.05rem; font-weight:600; color:var(--ink-soft); font-family:var(--body);">visits</span></p>
+        <p class="vt-sub" id="visitorNote">Counting every visit to this site with GoatCounter &mdash; no cookies, no ads.</p>
+        <a class="vt-link" href="https://moetaylor2020.goatcounter.com/" target="_blank" rel="noopener">View full dashboard &mdash; visitors by day &amp; source &rarr;</a>
+      </div>
     </footer>
 
     <script>
@@ -1051,6 +1087,32 @@
             window.addEventListener('devicemotion', onMotion);
           }
         }
+      })();
+    </script>
+
+    <!-- Visitor tracker: GoatCounter (account moetaylor2020) -->
+    <script data-goatcounter="https://moetaylor2020.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <noscript><img src="https://moetaylor2020.goatcounter.com/count?p=/" alt="" width="1" height="1" style="position:absolute;left:-9999px;" /></noscript>
+    <script>
+      (function () {
+        var el = document.getElementById('visitorCount');
+        var note = document.getElementById('visitorNote');
+        if (!el) return;
+        function render(total) {
+          var n = parseInt(String(total).replace(/[^0-9]/g, ''), 10);
+          if (isNaN(n)) { el.textContent = '0'; return; }
+          el.textContent = n.toLocaleString('en-US');
+          if (note && n === 1) note.innerHTML = '1 visit counted so far. Full history lives in your private GoatCounter dashboard &mdash; no cookies, no ads.';
+          else if (note) note.innerHTML = 'Counting every visit to this site with GoatCounter &mdash; no cookies, no ads. Full history is in the dashboard.';
+        }
+        /* GoatCounter public counter for the whole site. If it is not public yet, the dashboard link still shows the real numbers after sign-in. */
+        fetch('https://moetaylor2020.goatcounter.com/counter/TOTAL.json')
+          .then(function (r) { if (!r.ok) throw new Error('counter'); return r.json(); })
+          .then(function (d) { render(d.count || d.count_unique || 0); })
+          .catch(function () {
+            el.textContent = '—';
+            if (note) note.textContent = 'Visits are being counted now. Open the dashboard to see today\u2019s total, pages viewed, and where visitors came from.';
+          });
       })();
     </script>
   </body>
